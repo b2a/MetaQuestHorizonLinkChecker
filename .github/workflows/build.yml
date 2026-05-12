@@ -6,6 +6,9 @@ on:
       - "v*"          # Trigger bei: git tag v1.0.0 && git push --tags
   workflow_dispatch:  # Manueller Start über GitHub UI möglich
 
+permissions:
+  contents: write   # Nötig damit der Workflow Releases erstellen darf
+
 jobs:
   build:
     runs-on: windows-latest
