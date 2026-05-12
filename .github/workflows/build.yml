@@ -1,0 +1,48 @@
+name: Build Windows EXE
+
+on:
+  push:
+    tags:
+      - "v*"          # Trigger bei: git tag v1.0.0 && git push --tags
+  workflow_dispatch:  # Manueller Start über GitHub UI möglich
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python einrichten
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Abhängigkeiten installieren
+        run: |
+          pip install -r requirements.txt
+          pip install pyinstaller
+
+      - name: EXE bauen
+        run: >
+          pyinstaller
+          --onefile
+          --windowed
+          --collect-all customtkinter
+          --name MetaQuestLinkChecker
+          main.py
+
+      - name: EXE als Artifact speichern
+        uses: actions/upload-artifact@v4
+        with:
+          name: MetaQuestLinkChecker-Windows
+          path: dist\MetaQuestLinkChecker.exe
+          retention-days: 30
+
+      - name: GitHub Release erstellen (nur bei Tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist\MetaQuestLinkChecker.exe
+          generate_release_notes: true

@@ -5,6 +5,9 @@ Ein Windows-Troubleshooting-Tool mit moderner GUI zur Diagnose und Behebung von 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![Platform](https://img.shields.io/badge/Platform-Windows-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
+![Build](https://github.com/DEIN-USERNAME/MetaQuestHorizonLinkChecker/actions/workflows/build.yml/badge.svg)
+
+> **Kein Python installiert?** → Fertige EXE direkt unter [Releases](../../releases) herunterladen.
 
 ---
 
@@ -38,7 +41,7 @@ Ein Windows-Troubleshooting-Tool mit moderner GUI zur Diagnose und Behebung von 
 ### 1. Repository klonen oder ZIP herunterladen
 
 ```bash
-git clone https://github.com/DEIN-USERNAME/MetaQuestHorizonLinkChecker.git
+git clone https://github.com/b2a/MetaQuestHorizonLinkChecker.git
 cd MetaQuestHorizonLinkChecker
 ```
 
@@ -125,12 +128,55 @@ Den genauen Namen findet man unter: *Systemsteuerung → Netzwerk- und Freigabec
 
 ---
 
+## EXE erstellen (kein Python beim Endnutzer nötig)
+
+### Option A – GitHub Actions (automatisch bei jedem Release)
+
+```bash
+# Einmalig: Repository auf GitHub anlegen und pushen
+git init
+git add .
+git commit -m "Initial commit"
+git remote add origin https://github.com/b2a/MetaQuestHorizonLinkChecker.git
+git push -u origin main
+
+# Neues Release bauen: Tag setzen und pushen
+git tag v1.0.0
+git push --tags
+```
+
+GitHub baut die EXE automatisch und legt sie unter **Releases → Assets** ab.  
+Nutzer laden dort `MetaQuestLinkChecker.exe` herunter – fertig, kein Python nötig.
+
+> Der Workflow kann auch manuell unter *Actions → Build Windows EXE → Run workflow* gestartet werden.
+
+---
+
+### Option B – Lokal mit PyInstaller
+
+```bash
+pip install pyinstaller
+pyinstaller --onefile --windowed --collect-all customtkinter --name MetaQuestLinkChecker main.py
+```
+
+Die fertige EXE liegt danach unter `dist\MetaQuestLinkChecker.exe`.
+
+> `--onefile` → alles in einer einzigen .exe  
+> `--windowed` → kein schwarzes Konsolenfenster  
+> `--collect-all customtkinter` → Theme-Dateien werden mitgepackt
+
+---
+
 ## Projektstruktur
 
 ```
 MetaQuestHorizonLinkChecker/
-├── main.py            # Komplette Anwendung (GUI + Logik)
-├── requirements.txt   # Python-Abhängigkeiten
+├── .github/
+│   └── workflows/
+│       └── build.yml      # GitHub Actions: EXE automatisch bauen & als Release hochladen
+├── main.py                # Komplette Anwendung (GUI + Logik)
+├── requirements.txt       # Python-Abhängigkeiten
+├── .gitignore
 └── README.md
 ```
 

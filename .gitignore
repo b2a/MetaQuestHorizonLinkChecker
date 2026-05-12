@@ -1,0 +1,16 @@
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# App-Einstellungen (nutzerspezifisch, nicht ins Repo)
+settings.json
+
+# IDE
+.vscode/
+.idea/
