@@ -5,26 +5,36 @@ Ein Windows-Troubleshooting-Tool mit moderner GUI zur Diagnose und Behebung von 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![Platform](https://img.shields.io/badge/Platform-Windows-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
-![Build](https://github.com/DEIN-USERNAME/MetaQuestHorizonLinkChecker/actions/workflows/build.yml/badge.svg)
+![Build](https://github.com/b2a/MetaQuestHorizonLinkChecker/actions/workflows/build.yml/badge.svg)
 
-> **Kein Python installiert?** → Fertige EXE direkt unter [Releases](../../releases) herunterladen.
+> **Kein Python installiert?** → Fertige EXE direkt unter [Releases](../../releases) herunterladen (läuft auch komplett **offline / ohne Internet**).  
+> **Hinweis zu Windows SmartScreen:** Da die EXE nicht kostenpflichtig code-signiert ist, zeigt Windows beim ersten Start ggf. *"Der Computer wurde durch Windows geschützt"* → dort einfach auf **"Weitere Informationen" → "Trotzdem ausführen"** klicken. Die zugehörige `SHA256SUMS.txt` liegt jedem Release bei.
 
 ---
 
 ## Features
 
-- **Netzwerk-Check** – Erkennt automatisch ob LAN (Ethernet) oder WLAN aktiv ist
-  - Bei WLAN: Frequenzband (2,4 / 5 / 6 GHz) und Empfangsrate werden angezeigt
-  - Warnung bei 2,4-GHz-WLAN (zu langsam für Air Link)
-  - Konfigurierbarer LAN-Adaptername zum Abgleich
-- **Internet-Check** – Prüft ob eine Internetverbindung besteht
-- **Quest Link Status** – Zeigt ob Meta Quest Link installiert ist und welche Version
-- **OVR-Prozesse neu starten** – Stoppt den OVR-Windows-Dienst und alle zugehörigen Prozesse, startet Meta Quest Link danach neu
-- **Update-Check** – Öffnet den Update-Bereich von Meta Quest Link, zeigt installierte Version
-- **UAC-Elevation** – Erkennt fehlende Adminrechte und bietet Neustart als Administrator an
+- **Netzwerk-Tiefencheck** – Erkennt automatisch physische LAN- (Ethernet) oder WLAN-Adapter (filtert virtuelle Adapter wie WSL/Hyper-V)
+  - Zeigt **LAN-Link-Speed** (Warnung bei < 1 Gbps) und **Windows-Netzwerkprofil** (Privat vs. Öffentlich, inkl. 1-Klick-Umschaltung auf *Privat*)
+  - **VPN-Erkennung** – Warnt bei aktiven VPN-Adaptern (WireGuard, Tailscale, OpenVPN etc.), die Air Link blockieren
+  - Bei WLAN: Frequenzband (2,4 / 5 / 6 GHz) und Empfangsrate (unterstützt deutsches & englisches Windows)
+  - **Adapter-Dropdown** in den Einstellungen statt manuellem Abtippen
+- **Kompakter Internet-Indikator** – Dezent im Header (`Online` / `Offline (lokal OK)`), da Meta Quest Link / Air Link auch rein lokal ohne Internet funktioniert
+- **Air Link / Quest 3 Ping & Latenz** – Findet die Quest 3 automatisch im lokalen Netz (ARP) oder über eine optionale IP in den Einstellungen und misst Ø Latenz, Jitter und Paketverlust
+- **Quest Link Live-Status & USB 2.0/3.0 Erkennung** – Zeigt Installation, Version, ob **`OVRService` läuft** und ob eine **Quest 3 per USB (`VID_2833`)** mit USB 3.0 oder nur USB 2.0 verbunden ist
+- **Windows-Firewall 1-Klick-Freigabe** – Prüft, ob `OVRServer_x64.exe` / `Client.exe` blockiert werden und legt per Klick Allow-Regeln an
+- **Oculus-Logs Schnellzugriff** – Öffnet `%LOCALAPPDATA%\Oculus` und zeigt die letzten Fehlerzeilen aus dem neuesten `OVRServer`-Log direkt im Log-Fenster
+- **Auto-Check (20 s) & persistente Checkliste** – Optionaler automatischer Hintergrund-Check plus „Checkliste zurücksetzen“
+- **Komfort-Skripte** – `start.bat`, `install.bat` (inkl. `winget` Python-Setup) und `build_exe.bat`
+- **OVR-Prozesse sauber neu starten** – Stoppt `OVRService` (wartet auf vollständigen Stopp), beendet alle OVR-Prozesse, startet `OVRService` explizit wieder und öffnet Meta Quest Link
+- **Oculus Debug Tool (ODT)** – Direkt aus der App startbar
+- **Diagnose-Bericht kopieren** – Kopiert eine kompakte System- & VR-Zusammenfassung (Windows, GPU, Netzwerk, OVR, OpenXR, Log) für Support-Anfragen in die Zwischenablage
+- **Live-Checks in der Checkliste** – Prüft automatisch Netzwerkprofil, VPN, **OpenXR-Runtime**, **SteamVR** und **Energieplan** und markiert Probleme direkt in der Checkliste
+- **Direkte Deep-Links** – Gerätemanager, Firewall, Anzeige/HDR (`ms-settings:display`), Windows-Sicherheit, NVIDIA App / AMD Radeon Software, Energieplan
+- **Self-Update-Check** – Prüft beim Start gegen GitHub Releases auf neue Versionen
+- **UAC-Elevation** – Erkennt fehlende Adminrechte und bietet Neustart als Administrator an (auch in der PyInstaller-EXE)
 - **PC-Neustart** – Geplanter Neustart mit Abbrechen-Option
-- **15 Troubleshooting-Tipps** – Scrollbare Checkliste mit direkten Aktionsbuttons (Gerätemanager, Firewall, SteamVR beenden, GPU-Treiber, Energieplan uvm.)
-- **Dark Mode** – Modernes Windows-10/11-Design via customtkinter
+- **Dark Mode & eigenes App-Icon** – Modernes Windows-10/11-Design via customtkinter ohne aufblitzende Konsolenfenster
 
 ---
 
@@ -47,9 +57,9 @@ cd MetaQuestHorizonLinkChecker
 
 Oder als ZIP herunterladen und entpacken.
 
-### 2. Abhängigkeiten installieren
+### 2. Abhängigkeiten installieren (optional – oder direkt `install.bat` ausführen)
 
-Eingabeaufforderung oder PowerShell im Projektordner öffnen:
+Einfach **`install.bat`** per Doppelklick starten (installiert bei Bedarf Python 3.12 über `winget` sowie alle Pakete) – oder manuell in PowerShell:
 
 ```bash
 pip install -r requirements.txt
@@ -59,16 +69,18 @@ Das installiert:
 | Paket | Zweck |
 |---|---|
 | `customtkinter` | Moderne GUI (Dark Mode, Windows-Look) |
-| `psutil` | Prozess-Management (OVR-Prozesse beenden) |
-| `requests` | Internet-Verbindungscheck |
+| `psutil` | Prozess- & Dienst-Management (`OVRService`, OVR-/SteamVR-Prozesse) |
+| `requests` | Optionaler Internet- & GitHub-Update-Check |
 
 ### 3. Programm starten
+
+Einfach **`start.bat`** per Doppelklick starten (nutzt automatisch `dist\MetaQuestLinkChecker.exe` falls vorhanden, sonst `pythonw main.py`), oder manuell:
 
 ```bash
 python main.py
 ```
 
-> **Empfehlung:** Für volle Funktionalität (Dienste stoppen, PC-Neustart) das Programm als Administrator starten.  
+> **Empfehlung:** Für volle Funktionalität (Dienste stoppen, Firewall-Regeln, Netzwerkprofil, PC-Neustart) das Programm als Administrator starten.  
 > Das Programm erkennt fehlende Adminrechte automatisch und zeigt einen entsprechenden Button an.
 
 ---
@@ -90,19 +102,23 @@ Beim Start ohne Adminrechte erscheint oben ein Banner mit dem Button **"Als Admi
 
 ## Verwendung
 
-1. Programm starten – alle Checks werden automatisch ausgeführt
-2. Status-Karten oben zeigen auf einen Blick: Netzwerk, Internet, Quest Link
-3. **"Alle Checks"** – Netzwerk und Internet manuell neu prüfen
-4. **"Quest Link neu starten"** – OVR-Dienst stoppen, Prozesse beenden, App neu starten
-5. **"Nach Updates suchen"** – Öffnet den Update-Bereich in Meta Quest Link
-6. Troubleshooting-Tipps durcharbeiten und abhaken
-7. **"PC neu starten"** als letzten Ausweg nutzen (60 Sekunden Countdown, abbrechbar)
+1. Programm starten (`start.bat` oder `MetaQuestLinkChecker.exe`) – alle Checks laufen automatisch an
+2. **Header** zeigt den Internet-Status dezent als Info-Pill (`Online` / `Offline (lokal OK)`) – lokaler Betrieb ohne Internet wird voll unterstützt
+3. **3 Status-Karten oben** zeigen auf einen Blick: **Lokales Netzwerk** (LAN/WLAN, Speed, Profil, VPN), **Quest Link & USB** (`OVRService` + USB 2.0/3.0) und **Air Link / Quest Ping** (Latenz & Jitter)
+4. **Aktions-Buttons**:
+   - **Alle Checks** – Alle Diagnosen manuell neu ausführen (oder **Auto-Check (20 s)** aktivieren)
+   - **Quest Link neu starten** – `OVRService` sauber stoppen, OVR-Prozesse beenden, Dienst wieder starten und App öffnen
+   - **App-Updates** – Öffnet den Update-Bereich in Meta Quest Link
+   - **Diagnose kopieren** – Kopiert einen kompakten Support-Bericht (inkl. GPU, Netzwerk, OVR, OpenXR, Firewall & Logs) in die Zwischenablage
+   - **Oculus Debug Tool** / **Oculus-Logs** / **Netzwerk auf Privat** / **Firewall freigeben**
+5. **Troubleshooting-Tipps & Live-Checks** – Automatische Status-Badges (Netzwerkprofil, Firewall, VPN, OpenXR, SteamVR, Energieplan) plus abhakbare manuelle Checkliste (wird gespeichert)
+6. **PC neu starten** als letzten Ausweg (60 Sekunden Countdown, abbrechbar)
 
 ### Einstellungen
 
-Über den **⚙ Einstellungen**-Button den Namen des LAN-Adapters eintragen (z. B. `Ethernet`).  
-Der eingegebene Name wird mit dem aktiven Netzwerkadapter verglichen und gespeichert.  
-Den genauen Namen findet man unter: *Systemsteuerung → Netzwerk- und Freigabecenter → Adaptereinstellungen*
+Über den **⚙ Einstellungen**-Button:
+- **LAN-Adapter**: Direkt aus dem **Dropdown** aller erkannten Windows-Netzwerkadapter wählen (oder manuell eingeben)
+- **Quest 3 IP-Adresse (optional)**: Leer lassen für automatische Erkennung im lokalen Netz (ARP) oder feste IP für den Air-Link-Ping hinterlegen
 
 ---
 
@@ -152,11 +168,13 @@ Nutzer laden dort `MetaQuestLinkChecker.exe` herunter – fertig, kein Python n�
 
 ---
 
-### Option B – Lokal mit PyInstaller
+### Option B – Lokal mit `build_exe.bat` oder PyInstaller
+
+Einfach **`build_exe.bat`** per Doppelklick starten – oder manuell:
 
 ```bash
 pip install pyinstaller
-pyinstaller --onefile --windowed --collect-all customtkinter --name MetaQuestLinkChecker main.py
+pyinstaller --onefile --windowed --icon assets/icon.ico --add-data "assets/icon.ico;assets" --collect-all customtkinter --name MetaQuestLinkChecker main.py
 ```
 
 Die fertige EXE liegt danach unter `dist\MetaQuestLinkChecker.exe`.
@@ -167,14 +185,33 @@ Die fertige EXE liegt danach unter `dist\MetaQuestLinkChecker.exe`.
 
 ---
 
+## Tests ausführen
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+---
+
 ## Projektstruktur
 
 ```
 MetaQuestHorizonLinkChecker/
 ├── .github/
 │   └── workflows/
-│       └── build.yml      # GitHub Actions: EXE automatisch bauen & als Release hochladen
-├── main.py                # Komplette Anwendung (GUI + Logik)
+│       └── build.yml      # GitHub Actions: Unit-Tests, EXE bauen, SHA256 & Release
+├── assets/
+│   └── icon.ico           # Windows App-Icon
+├── tests/
+│   └── test_checks.py     # Unit-Tests für Parser (netsh DE/EN, Ping, ARP, LinkSpeed)
+├── main.py                # Einstiegspunkt & Dependency-Check
+├── ui.py                  # CustomTkinter GUI & Dialoge
+├── checks.py              # Netzwerk-, OVR-, USB-, Ping-, Firewall-, OpenXR- & System-Checks
+├── actions.py             # Admin-Elevation, OVR-Neustart, Systemaktionen & Diagnose-Bericht
+├── settings.py            # Konstanten & persistente Einstellungen
+├── start.bat              # Schnellstart (bevorzugt dist\MetaQuestLinkChecker.exe)
+├── install.bat            # Ein-Klick-Setup für frische PCs (Python via winget + pip)
+├── build_exe.bat          # Lokaler Standalone-EXE-Build
 ├── requirements.txt       # Python-Abhängigkeiten
 ├── .gitignore
 └── README.md
